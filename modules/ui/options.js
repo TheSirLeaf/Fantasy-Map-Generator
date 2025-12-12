@@ -327,7 +327,16 @@ const cellsDensityMap = {
   10: 70000,
   11: 80000,
   12: 90000,
-  13: 100000
+  13: 100000,
+  14: 200000,
+  15: 300000,
+  16: 400000,
+  17: 500000,
+  18: 600000,
+  19: 700000,
+  20: 800000,
+  21: 900000,
+  22: 1000000
 };
 
 function changeCellsDensity(value) {
@@ -339,7 +348,7 @@ function changeCellsDensity(value) {
 }
 
 function getCellsDensityColor(cells) {
-  return cells > 50000 ? "#b12117" : cells !== 10000 ? "#dfdf12" : "#053305";
+  return cells > 100000 ? "#b12117" : cells !== 10000 ? "#dfdf12" : "#053305";
 }
 
 function changeCultureSet() {

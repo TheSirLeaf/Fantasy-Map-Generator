@@ -1149,12 +1149,19 @@ function reGraph() {
   pack.cells = packCells;
   pack.cells.p = newCells.p;
   pack.cells.g = createTypedArray({maxValue: grid.points.length, from: newCells.g});
-  pack.cells.q = d3.quadtree(newCells.p.map(([x, y], i) => [x, y, i]));
+  
+  const qPoints = [];
+  for (const i of packCells.i) {
+    qPoints.push([newCells.p[i][0], newCells.p[i][1], i]);
+  }
+  pack.cells.q = d3.quadtree(qPoints);
+
   pack.cells.h = createTypedArray({maxValue: 100, from: newCells.h});
-  pack.cells.area = createTypedArray({maxValue: UINT16_MAX, length: packCells.i.length}).map((_, cellId) => {
-    const area = Math.abs(d3.polygonArea(getPackPolygon(cellId)));
-    return Math.min(area, UINT16_MAX);
-  });
+  pack.cells.area = createTypedArray({maxValue: UINT16_MAX, length: newCells.p.length});
+  for (const i of packCells.i) {
+    const area = Math.abs(d3.polygonArea(getPackPolygon(i)));
+    pack.cells.area[i] = Math.min(area, UINT16_MAX);
+  }
 
   TIME && console.timeEnd("reGraph");
 }

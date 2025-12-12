@@ -48,7 +48,11 @@ function calculateVoronoi(points, boundary) {
   const voronoi = new Voronoi(delaunay, allPoints, points.length);
 
   const cells = voronoi.cells;
-  cells.i = createTypedArray({maxValue: points.length, length: points.length}).map((_, i) => i); // array of indexes
+  const validCells = [];
+  for (let i = 0; i < points.length; i++) {
+    if (cells.v[i]) validCells.push(i);
+  }
+  cells.i = createTypedArray({maxValue: points.length, from: validCells});
   const vertices = voronoi.vertices;
   TIME && console.timeEnd("calculateVoronoi");
 
@@ -84,10 +88,14 @@ function getJitteredGrid(width, height, spacing) {
   const jittering = radius * 0.9; // max deviation
   const doubleJittering = jittering * 2;
   const jitter = () => Math.random() * doubleJittering - jittering;
+  const cellsX = Math.floor((width + 0.5 * spacing - 1e-10) / spacing);
 
   let points = [];
   for (let y = radius; y < height; y += spacing) {
-    for (let x = radius; x < width; x += spacing) {
+    const odd = Math.round((y - radius) / spacing) % 2 === 1;
+    const offset = odd ? spacing / 2 : 0;
+    for (let i = 0; i < cellsX; i++) {
+      const x = radius + i * spacing + offset;
       const xj = Math.min(rn(x + jitter(), 2), width);
       const yj = Math.min(rn(y + jitter(), 2), height);
       points.push([xj, yj]);
@@ -98,10 +106,12 @@ function getJitteredGrid(width, height, spacing) {
 
 // return cell index on a regular square grid
 function findGridCell(x, y, grid) {
-  return (
-    Math.floor(Math.min(y / grid.spacing, grid.cellsY - 1)) * grid.cellsX +
-    Math.floor(Math.min(x / grid.spacing, grid.cellsX - 1))
-  );
+  const r = Math.floor(Math.min(y / grid.spacing, grid.cellsY - 1));
+  const odd = r % 2 === 1;
+  const offset = odd ? grid.spacing / 2 : 0;
+  const c = Math.floor((x - offset) / grid.spacing);
+  const col = Math.max(0, Math.min(c, grid.cellsX - 1));
+  return r * grid.cellsX + col;
 }
 
 // return array of cell indexes in radius on a regular square grid
