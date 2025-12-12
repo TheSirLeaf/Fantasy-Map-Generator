@@ -85,7 +85,7 @@ function getBoundaryPoints(width, height, spacing) {
 // get points on a regular square grid and jitter them a bit
 function getJitteredGrid(width, height, spacing) {
   const radius = spacing / 2; // square radius
-  const jittering = radius * 0.9; // max deviation
+  const jittering = radius * 1.35; // max deviation - increased for more organic cells
   const doubleJittering = jittering * 2;
   const jitter = () => Math.random() * doubleJittering - jittering;
   const cellsX = Math.floor((width + 0.5 * spacing - 1e-10) / spacing);
