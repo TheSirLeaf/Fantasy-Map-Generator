@@ -54,6 +54,10 @@ function calculateVoronoi(points, boundary) {
   }
   cells.i = createTypedArray({maxValue: points.length, from: validCells});
   const vertices = voronoi.vertices;
+  
+  // Apply small random perturbation to vertices for more organic cell shapes
+  perturbVertices(vertices, grid.spacing || 10);
+  
   TIME && console.timeEnd("calculateVoronoi");
 
   return {cells, vertices};
@@ -85,7 +89,7 @@ function getBoundaryPoints(width, height, spacing) {
 // get points on a regular square grid and jitter them a bit
 function getJitteredGrid(width, height, spacing) {
   const radius = spacing / 2; // square radius
-  const jittering = radius * 1.3; // max deviation - increased for more organic cells
+  const jittering = radius * 1.05; // max deviation - slightly increased for more variation
   const doubleJittering = jittering * 2;
   const jitter = () => Math.random() * doubleJittering - jittering;
   const cellsX = Math.floor((width + 0.5 * spacing - 1e-10) / spacing);
@@ -166,6 +170,22 @@ function getPackPolygon(i) {
 // get polygon points for initial cells knowing cell id
 function getGridPolygon(i) {
   return grid.cells.v[i].map(v => grid.vertices.p[v]);
+}
+
+// get smoothed organic polygon for packed cells (for rendering)
+function getPackPolygonSmooth(i, iterations = 1, jitterAmp = 0) {
+  const polygon = getPackPolygon(i);
+  let smoothed = smoothPolygon(polygon, iterations);
+  if (jitterAmp > 0) smoothed = jitterPolygon(smoothed, jitterAmp);
+  return smoothed;
+}
+
+// get smoothed organic polygon for grid cells (for rendering)
+function getGridPolygonSmooth(i, iterations = 1, jitterAmp = 0) {
+  const polygon = getGridPolygon(i);
+  let smoothed = smoothPolygon(polygon, iterations);
+  if (jitterAmp > 0) smoothed = jitterPolygon(smoothed, jitterAmp);
+  return smoothed;
 }
 
 // mbostock's poissonDiscSampler
@@ -343,4 +363,61 @@ function drawHeights({heights, width, height, scheme, renderOcean}) {
 
   ctx.putImageData(imageData, 0, 0);
   return canvas.toDataURL("image/png");
+}
+
+// Apply Chaikin smoothing algorithm to polygon points for more organic shapes
+// Subdivides each edge and moves the new points to create smoother curves
+function smoothPolygon(points, iterations = 1) {
+  if (!points || points.length < 3) return points;
+  
+  let smoothed = points.slice();
+  for (let iter = 0; iter < iterations; iter++) {
+    const newPoints = [];
+    const len = smoothed.length;
+    
+    for (let i = 0; i < len; i++) {
+      const p0 = smoothed[i];
+      const p1 = smoothed[(i + 1) % len];
+      
+      // Create two new points at 1/4 and 3/4 along the edge (Chaikin algorithm)
+      newPoints.push([
+        0.75 * p0[0] + 0.25 * p1[0],
+        0.75 * p0[1] + 0.25 * p1[1]
+      ]);
+      newPoints.push([
+        0.25 * p0[0] + 0.75 * p1[0],
+        0.25 * p0[1] + 0.75 * p1[1]
+      ]);
+    }
+    smoothed = newPoints;
+  }
+  
+  return smoothed;
+}
+
+// Apply small random jitter to polygon vertices for organic variation
+function jitterPolygon(points, amplitude) {
+  if (!points || points.length < 3 || !amplitude) return points;
+  
+  return points.map(p => [
+    p[0] + (Math.random() * 2 - 1) * amplitude,
+    p[1] + (Math.random() * 2 - 1) * amplitude
+  ]);
+}
+
+// Apply random perturbation to Voronoi vertices for more organic cell shapes
+function perturbVertices(vertices, spacing) {
+  if (!vertices || !vertices.p) return;
+  
+  // Use a small amplitude based on spacing - about 2-3% of spacing
+  const amplitude = spacing * 0.025;
+  
+  for (let i = 0; i < vertices.p.length; i++) {
+    const vertex = vertices.p[i];
+    if (!vertex) continue;
+    
+    // Apply small random offset to x and y
+    vertex[0] += (Math.random() * 2 - 1) * amplitude;
+    vertex[1] += (Math.random() * 2 - 1) * amplitude;
+  }
 }
