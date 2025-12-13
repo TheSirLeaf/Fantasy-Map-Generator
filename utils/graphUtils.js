@@ -18,7 +18,7 @@ function shouldRegenerateGrid(grid, expectedSeed) {
 function generateGrid() {
   Math.random = aleaPRNG(seed); // reset PRNG
   const {spacing, cellsDesired, boundary, points, cellsX, cellsY} = placePoints();
-  const {cells, vertices} = calculateVoronoi(points, boundary);
+  const {cells, vertices} = calculateVoronoi(points, boundary, spacing);
   return {spacing, cellsDesired, boundary, points, cellsX, cellsY, cells, vertices, seed};
 }
 
@@ -38,7 +38,7 @@ function placePoints() {
 }
 
 // calculate Delaunay and then Voronoi diagram
-function calculateVoronoi(points, boundary) {
+function calculateVoronoi(points, boundary, spacing) {
   TIME && console.time("calculateDelaunay");
   const allPoints = points.concat(boundary);
   const delaunay = Delaunator.from(allPoints);
@@ -56,7 +56,7 @@ function calculateVoronoi(points, boundary) {
   const vertices = voronoi.vertices;
   
   // Apply small random perturbation to vertices for more organic cell shapes
-  perturbVertices(vertices, grid.spacing || 10);
+  if (spacing) perturbVertices(vertices, spacing);
   
   TIME && console.timeEnd("calculateVoronoi");
 
@@ -89,7 +89,7 @@ function getBoundaryPoints(width, height, spacing) {
 // get points on a regular square grid and jitter them a bit
 function getJitteredGrid(width, height, spacing) {
   const radius = spacing / 2; // square radius
-  const jittering = radius * 1.05; // max deviation - slightly increased for more variation
+  const jittering = radius * 1.05; // max deviation - moderately increased for organic variation
   const doubleJittering = jittering * 2;
   const jitter = () => Math.random() * doubleJittering - jittering;
   const cellsX = Math.floor((width + 0.5 * spacing - 1e-10) / spacing);
