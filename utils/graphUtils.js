@@ -18,7 +18,7 @@ function shouldRegenerateGrid(grid, expectedSeed) {
 function generateGrid() {
   Math.random = aleaPRNG(seed); // reset PRNG
   const {spacing, cellsDesired, boundary, points, cellsX, cellsY} = placePoints();
-  const {cells, vertices} = calculateVoronoi(points, boundary, spacing);
+  const {cells, vertices} = calculateVoronoi(points, boundary, spacing, {perturb: false});
   return {spacing, cellsDesired, boundary, points, cellsX, cellsY, cells, vertices, seed};
 }
 
