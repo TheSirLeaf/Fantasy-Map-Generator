@@ -38,7 +38,7 @@ function placePoints() {
 }
 
 // calculate Delaunay and then Voronoi diagram
-function calculateVoronoi(points, boundary, spacing) {
+function calculateVoronoi(points, boundary, spacing, options = {}) {
   TIME && console.time("calculateDelaunay");
   const allPoints = points.concat(boundary);
   const delaunay = Delaunator.from(allPoints);
@@ -56,7 +56,10 @@ function calculateVoronoi(points, boundary, spacing) {
   const vertices = voronoi.vertices;
   
   // Apply small random perturbation to vertices for more organic cell shapes
-  if (spacing) perturbVertices(vertices, spacing);
+  // Only apply to pack, not to grid to avoid breaking heightmap generation
+  if (spacing && options.perturb) {
+    perturbVertices(vertices, spacing);
+  }
   
   TIME && console.timeEnd("calculateVoronoi");
 
