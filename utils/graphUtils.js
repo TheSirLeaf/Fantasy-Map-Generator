@@ -18,7 +18,7 @@ function shouldRegenerateGrid(grid, expectedSeed) {
 function generateGrid() {
   Math.random = aleaPRNG(seed); // reset PRNG
   const {spacing, cellsDesired, boundary, points, cellsX, cellsY} = placePoints();
-  const {cells, vertices} = calculateVoronoi(points, boundary, spacing, {perturb: false});
+  const {cells, vertices} = calculateVoronoi(points, boundary);
   return {spacing, cellsDesired, boundary, points, cellsX, cellsY, cells, vertices, seed};
 }
 
@@ -38,7 +38,7 @@ function placePoints() {
 }
 
 // calculate Delaunay and then Voronoi diagram
-function calculateVoronoi(points, boundary, spacing, options = {}) {
+function calculateVoronoi(points, boundary) {
   TIME && console.time("calculateDelaunay");
   const allPoints = points.concat(boundary);
   const delaunay = Delaunator.from(allPoints);
@@ -55,11 +55,8 @@ function calculateVoronoi(points, boundary, spacing, options = {}) {
   cells.i = createTypedArray({maxValue: points.length, from: validCells});
   const vertices = voronoi.vertices;
   
-  // Apply small random perturbation to vertices for more organic cell shapes
-  // Only apply to pack, not to grid to avoid breaking heightmap generation
-  if (spacing && options.perturb) {
-    perturbVertices(vertices, spacing);
-  }
+  // Note: Vertex perturbation removed as it corrupts cell adjacency structure
+  // Organic cell shapes are achieved through increased jittering in getJitteredGrid()
   
   TIME && console.timeEnd("calculateVoronoi");
 

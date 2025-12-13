@@ -1144,7 +1144,7 @@ function reGraph() {
     newCells.h.push(height);
   }
 
-  const {cells: packCells, vertices} = calculateVoronoi(newCells.p, grid.boundary, grid.spacing, {perturb: true});
+  const {cells: packCells, vertices} = calculateVoronoi(newCells.p, grid.boundary);
   pack.vertices = vertices;
   pack.cells = packCells;
   pack.cells.p = newCells.p;
